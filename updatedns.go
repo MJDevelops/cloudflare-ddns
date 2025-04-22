@@ -47,8 +47,10 @@ func main() {
 		option.WithAPIToken(os.Getenv("CLOUDFLARE_API_TOKEN")),
 	)
 
+	zoneId := os.Getenv("CLOUDFLARE_ZONE_ID")
+
 	records, err := client.DNS.Records.List(context.TODO(), dns.RecordListParams{
-		ZoneID: cloudflare.F(string(os.Getenv("CLOUDFLARE_ZONE_ID"))),
+		ZoneID: cloudflare.F(string(zoneId)),
 	})
 
 	if err != nil {
@@ -84,7 +86,7 @@ func main() {
 			context.TODO(),
 			record.Id,
 			dns.RecordEditParams{
-				ZoneID: cloudflare.F(ZONE_ID),
+				ZoneID: cloudflare.F(zoneId),
 				Record: dns.ARecordParam{
 					Content: cloudflare.F(ip.Query),
 				},
