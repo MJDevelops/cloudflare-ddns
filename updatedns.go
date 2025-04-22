@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -36,31 +37,38 @@ type IpEntry struct {
 	Ip string `json:"ip"`
 }
 
+const IP_PATH string = "/app/config/ip.json"
+
 func UpdateDNS() {
 	var jsonData RecordResponse
 	var ip IP
 	var jsonIp IpEntry
+	var jsonFile *os.File
 
 	log.SetFlags(log.Ldate | log.Ltime)
 
 	f, err := os.OpenFile("/app/config/cloudflare.log", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
-
 	if err != nil {
 		return
 	}
 
 	defer f.Close()
 
-	jsonFile, err := os.OpenFile("/app/config/ip.json", os.O_RDWR|os.O_CREATE, 0755)
-
-	if err != nil {
-		return
+	if _, err := os.Stat(IP_PATH); errors.Is(err, os.ErrNotExist) {
+		jsonFile, err = os.OpenFile(IP_PATH, os.O_RDWR|os.O_CREATE, 0755)
+		if err != nil {
+			return
+		}
+	} else {
+		jsonFile, err = os.OpenFile(IP_PATH, os.O_RDWR, 0755)
+		if err != nil {
+			return
+		}
 	}
 
 	defer jsonFile.Close()
 
 	jsonBody, err := io.ReadAll(jsonFile)
-
 	if err != nil {
 		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
 		return
@@ -69,14 +77,12 @@ func UpdateDNS() {
 	json.Unmarshal(jsonBody, &jsonIp)
 
 	req, err := http.Get("http://ip-api.com/json/")
-
 	if err != nil {
 		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
 		return
 	}
 
 	body, err := io.ReadAll(req.Body)
-
 	if err != nil {
 		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
 		return
