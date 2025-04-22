@@ -87,7 +87,7 @@ func UpdateDNS() {
 	if ip.Query == jsonIp.Ip {
 		message := fmt.Sprintf("Public IP (%s) matching, skipping update.\n", ip.Query)
 		f.WriteString(message)
-		log.Println(message)
+		log.Print(message)
 		return
 	} else {
 		jsonFile.Truncate(0)
@@ -101,7 +101,7 @@ func UpdateDNS() {
 		if err != nil {
 			errorMessage := fmt.Sprintf("%s\n", err.Error())
 			f.WriteString(errorMessage)
-			log.Println(errorMessage)
+			log.Print(errorMessage)
 			return
 		}
 
@@ -121,7 +121,7 @@ func UpdateDNS() {
 	if err != nil {
 		errorMessage := fmt.Sprintf("%s\n", err.Error())
 		f.WriteString(errorMessage)
-		log.Println(errorMessage)
+		log.Print(errorMessage)
 		return
 	}
 
@@ -141,12 +141,12 @@ func UpdateDNS() {
 
 		recordStatus := fmt.Sprintf("Replaced A Record Content %s with %s for domain %s.\n", record.Content, ip.Query, record.Name)
 		f.WriteString(recordStatus)
-		log.Println(recordStatus)
+		log.Print(recordStatus)
 
 		if err != nil {
 			errorMessage := fmt.Sprintf("%s\n", err.Error())
 			f.WriteString(errorMessage)
-			log.Println(errorMessage)
+			log.Print(errorMessage)
 			return
 		}
 	}
