@@ -31,9 +31,14 @@ type IP struct {
 	Query string
 }
 
+type IpEntry struct {
+	Ip string `json:"ip"`
+}
+
 func UpdateDNS() {
 	var jsonData RecordResponse
 	var ip IP
+	var jsonIp IpEntry
 
 	f, err := os.OpenFile("/home/joel/cloudflare/cloudflare.log", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 
@@ -43,22 +48,22 @@ func UpdateDNS() {
 
 	defer f.Close()
 
-	client := cloudflare.NewClient(
-		option.WithAPIToken(os.Getenv("CLOUDFLARE_API_TOKEN")),
-	)
+	jsonFile, err := os.OpenFile("/home/joel/cloudflare/ip.json", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 
-	zoneId := os.Getenv("CLOUDFLARE_ZONE_ID")
+	if err != nil {
+		return
+	}
 
-	records, err := client.DNS.Records.List(context.TODO(), dns.RecordListParams{
-		ZoneID: cloudflare.F(string(zoneId)),
-	})
+	defer jsonFile.Close()
+
+	jsonBody, err := io.ReadAll(jsonFile)
 
 	if err != nil {
 		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
 		return
 	}
 
-	json.Unmarshal([]byte(records.JSON.RawJSON()), &jsonData)
+	json.Unmarshal(jsonBody, &jsonIp)
 
 	req, err := http.Get("http://ip-api.com/json/")
 
@@ -76,10 +81,40 @@ func UpdateDNS() {
 
 	json.Unmarshal(body, &ip)
 
-	if jsonData.Result[0].Content == ip.Query {
+	if ip.Query == jsonIp.Ip {
 		f.WriteString(fmt.Sprintf("Public IP (%s) matching, skipping update.\n", ip.Query))
 		return
+	} else {
+		newIp := IpEntry{
+			Ip: ip.Query,
+		}
+
+		newJson, err := json.Marshal(newIp)
+
+		if err != nil {
+			f.WriteString(fmt.Sprintf("%s\n", err.Error()))
+			return
+		}
+
+		jsonFile.Write(newJson)
 	}
+
+	client := cloudflare.NewClient(
+		option.WithAPIToken(os.Getenv("CLOUDFLARE_API_TOKEN")),
+	)
+
+	zoneId := os.Getenv("CLOUDFLARE_ZONE_ID")
+
+	records, err := client.DNS.Records.List(context.TODO(), dns.RecordListParams{
+		ZoneID: cloudflare.F(string(zoneId)),
+	})
+
+	if err != nil {
+		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
+		return
+	}
+
+	json.Unmarshal([]byte(records.JSON.RawJSON()), &jsonData)
 
 	for _, record := range jsonData.Result {
 		_, err := client.DNS.Records.Edit(
