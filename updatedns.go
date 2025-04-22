@@ -1,0 +1,100 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+
+	"github.com/cloudflare/cloudflare-go/v4"
+	"github.com/cloudflare/cloudflare-go/v4/dns"
+	"github.com/cloudflare/cloudflare-go/v4/option"
+)
+
+type RecordResponse struct {
+	Result []struct {
+		Id         string      `json:"id"`
+		Name       string      `json:"name"`
+		Type       string      `json:"type"`
+		Content    string      `json:"content"`
+		Proxiable  bool        `json:"proxiable"`
+		Proxied    bool        `json:"proxied"`
+		Ttl        json.Number `json:"ttl"`
+		CreatedOn  string      `json:"created_on"`
+		ModifiedOn string      `json:"modified_on"`
+	} `json:"result"`
+}
+
+type IP struct {
+	Query string
+}
+
+func main() {
+	var jsonData RecordResponse
+	var ip IP
+
+	f, err := os.OpenFile("/home/joel/cloudflare/cloudflare.log", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+
+	defer f.Close()
+
+	if err != nil {
+		return
+	}
+
+	client := cloudflare.NewClient(
+		option.WithAPIToken(API_KEY),
+	)
+
+	records, err := client.DNS.Records.List(context.TODO(), dns.RecordListParams{
+		ZoneID: cloudflare.F(string(ZONE_ID)),
+	})
+
+	if err != nil {
+		f.WriteString(err.Error())
+		return
+	}
+
+	json.Unmarshal([]byte(records.JSON.RawJSON()), &jsonData)
+
+	req, err := http.Get("http://ip-api.com/json/")
+
+	if err != nil {
+		f.WriteString(err.Error())
+		return
+	}
+
+	body, err := io.ReadAll(req.Body)
+
+	if err != nil {
+		f.WriteString(err.Error())
+		return
+	}
+
+	json.Unmarshal(body, &ip)
+
+	if jsonData.Result[0].Content == ip.Query {
+		f.WriteString("Public IP matching, skipping update")
+		return
+	}
+
+	for _, record := range jsonData.Result {
+		_, err := client.DNS.Records.Edit(
+			context.TODO(),
+			record.Id,
+			dns.RecordEditParams{
+				ZoneID: cloudflare.F(ZONE_ID),
+				Record: dns.ARecordParam{
+					Content: cloudflare.F(ip.Query),
+				},
+			},
+		)
+
+		f.WriteString(fmt.Sprintf("Replaced A Record Content %s with %s for domain %s.\n", record.Content, ip.Query, record.Name))
+
+		if err != nil {
+			f.WriteString(fmt.Sprintf("%s\n", err.Error()))
+		}
+	}
+}
