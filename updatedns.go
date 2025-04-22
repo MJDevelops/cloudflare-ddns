@@ -44,11 +44,11 @@ func main() {
 	}
 
 	client := cloudflare.NewClient(
-		option.WithAPIToken(API_KEY),
+		option.WithAPIToken(os.Getenv("CLOUDFLARE_API_TOKEN")),
 	)
 
 	records, err := client.DNS.Records.List(context.TODO(), dns.RecordListParams{
-		ZoneID: cloudflare.F(string(ZONE_ID)),
+		ZoneID: cloudflare.F(string(os.Getenv("CLOUDFLARE_ZONE_ID"))),
 	})
 
 	if err != nil {

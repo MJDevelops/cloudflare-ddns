@@ -1,4 +1,4 @@
-module github.com/MJDevelops/cloudflare-update
+module github.com/MJDevelops/cloudflare-ddns
 
 go 1.24.2
 
