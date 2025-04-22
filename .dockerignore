@@ -1,3 +1,5 @@
 ip.json
 cloudflare.log
 nohup.out
+.git
+.gitignore
