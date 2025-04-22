@@ -37,11 +37,11 @@ func main() {
 
 	f, err := os.OpenFile("/home/joel/cloudflare/cloudflare.log", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 
-	defer f.Close()
-
 	if err != nil {
 		return
 	}
+
+	defer f.Close()
 
 	client := cloudflare.NewClient(
 		option.WithAPIToken(os.Getenv("CLOUDFLARE_API_TOKEN")),
@@ -54,7 +54,7 @@ func main() {
 	})
 
 	if err != nil {
-		f.WriteString(err.Error())
+		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
 		return
 	}
 
@@ -63,21 +63,21 @@ func main() {
 	req, err := http.Get("http://ip-api.com/json/")
 
 	if err != nil {
-		f.WriteString(err.Error())
+		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
 		return
 	}
 
 	body, err := io.ReadAll(req.Body)
 
 	if err != nil {
-		f.WriteString(err.Error())
+		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
 		return
 	}
 
 	json.Unmarshal(body, &ip)
 
 	if jsonData.Result[0].Content == ip.Query {
-		f.WriteString("Public IP matching, skipping update")
+		f.WriteString(fmt.Sprintf("Public IP (%s) matching, skipping update.\n", ip.Query))
 		return
 	}
 
