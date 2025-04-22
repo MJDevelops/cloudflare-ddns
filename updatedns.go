@@ -40,7 +40,7 @@ func UpdateDNS() {
 	var ip IP
 	var jsonIp IpEntry
 
-	f, err := os.OpenFile("/home/joel/cloudflare/cloudflare.log", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+	f, err := os.OpenFile("/app/config/cloudflare.log"), os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 
 	if err != nil {
 		return
@@ -48,7 +48,7 @@ func UpdateDNS() {
 
 	defer f.Close()
 
-	jsonFile, err := os.OpenFile("/home/joel/cloudflare/ip.json", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+	jsonFile, err := os.OpenFile("/app/config/ip.json", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 
 	if err != nil {
 		return
