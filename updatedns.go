@@ -31,7 +31,7 @@ type IP struct {
 	Query string
 }
 
-func main() {
+func UpdateDNS() {
 	var jsonData RecordResponse
 	var ip IP
 
