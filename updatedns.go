@@ -48,7 +48,7 @@ func UpdateDNS() {
 
 	defer f.Close()
 
-	jsonFile, err := os.OpenFile("/app/config/ip.json", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
+	jsonFile, err := os.OpenFile("/app/config/ip.json", os.O_RDWR|os.O_CREATE, 0755)
 
 	if err != nil {
 		return
@@ -85,6 +85,8 @@ func UpdateDNS() {
 		f.WriteString(fmt.Sprintf("Public IP (%s) matching, skipping update.\n", ip.Query))
 		return
 	} else {
+		jsonFile.Truncate(0)
+
 		newIp := IpEntry{
 			Ip: ip.Query,
 		}
