@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 
@@ -39,6 +40,8 @@ func UpdateDNS() {
 	var jsonData RecordResponse
 	var ip IP
 	var jsonIp IpEntry
+
+	log.SetFlags(log.Ldate | log.Ltime)
 
 	f, err := os.OpenFile("/app/config/cloudflare.log", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0755)
 
@@ -82,7 +85,9 @@ func UpdateDNS() {
 	json.Unmarshal(body, &ip)
 
 	if ip.Query == jsonIp.Ip {
-		f.WriteString(fmt.Sprintf("Public IP (%s) matching, skipping update.\n", ip.Query))
+		message := fmt.Sprintf("Public IP (%s) matching, skipping update.\n", ip.Query)
+		f.WriteString(message)
+		log.Println(message)
 		return
 	} else {
 		jsonFile.Truncate(0)
@@ -94,7 +99,9 @@ func UpdateDNS() {
 		newJson, err := json.Marshal(newIp)
 
 		if err != nil {
-			f.WriteString(fmt.Sprintf("%s\n", err.Error()))
+			errorMessage := fmt.Sprintf("%s\n", err.Error())
+			f.WriteString(errorMessage)
+			log.Println(errorMessage)
 			return
 		}
 
@@ -112,7 +119,9 @@ func UpdateDNS() {
 	})
 
 	if err != nil {
-		f.WriteString(fmt.Sprintf("%s\n", err.Error()))
+		errorMessage := fmt.Sprintf("%s\n", err.Error())
+		f.WriteString(errorMessage)
+		log.Println(errorMessage)
 		return
 	}
 
@@ -130,10 +139,15 @@ func UpdateDNS() {
 			},
 		)
 
-		f.WriteString(fmt.Sprintf("Replaced A Record Content %s with %s for domain %s.\n", record.Content, ip.Query, record.Name))
+		recordStatus := fmt.Sprintf("Replaced A Record Content %s with %s for domain %s.\n", record.Content, ip.Query, record.Name)
+		f.WriteString(recordStatus)
+		log.Println(recordStatus)
 
 		if err != nil {
-			f.WriteString(fmt.Sprintf("%s\n", err.Error()))
+			errorMessage := fmt.Sprintf("%s\n", err.Error())
+			f.WriteString(errorMessage)
+			log.Println(errorMessage)
+			return
 		}
 	}
 }
