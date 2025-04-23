@@ -133,6 +133,13 @@ func UpdateDNS() {
 
 	json.Unmarshal([]byte(records.JSON.RawJSON()), &jsonData)
 
+	if jsonData.Result[0].Content == ip.Query {
+		message := fmt.Sprintf("A Record content matching Public IP (%s), skipping Update.\n", ip.Query)
+		f.WriteString(message)
+		log.Print(message)
+		return
+	}
+
 	for _, record := range jsonData.Result {
 		_, err := client.DNS.Records.Edit(
 			context.TODO(),
