@@ -5,7 +5,7 @@ RUN go mod download
 RUN go build -o /app/cloudflare-ddns .
 
 FROM alpine:latest
-RUN mkdir -p /app
+RUN mkdir -p /app/config
 WORKDIR /app
 COPY --from=build /app/cloudflare-ddns .
 ENTRYPOINT ["./cloudflare-ddns"]
