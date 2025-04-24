@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 
 	"github.com/go-co-op/gocron/v2"
@@ -15,6 +16,12 @@ func main() {
 	cronDefinition := os.Getenv("CRON_DEFINITION")
 	if cronDefinition == "" {
 		cronDefinition = "*/5 * * * *"
+	} else {
+		if strings.Contains(cronDefinition, "\"") {
+			cronDefinition = strings.ReplaceAll(cronDefinition, "\"", "")
+		} else if strings.Contains(cronDefinition, "\\'") {
+			cronDefinition = strings.ReplaceAll(cronDefinition, "\\'", "")
+		}
 	}
 
 	if err != nil {
