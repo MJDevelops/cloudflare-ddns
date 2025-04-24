@@ -13,6 +13,10 @@ import (
 
 func main() {
 	s, err := gocron.NewScheduler()
+	if err != nil {
+		log.Fatal(err.Error())
+	}
+
 	cronDefinition := os.Getenv("CRON_DEFINITION")
 	if cronDefinition == "" {
 		cronDefinition = "*/5 * * * *"
@@ -24,10 +28,6 @@ func main() {
 		}
 	}
 
-	if err != nil {
-		log.Fatal(err.Error())
-	}
-
 	_, err = s.NewJob(
 		gocron.CronJob(
 			cronDefinition,
@@ -37,7 +37,6 @@ func main() {
 			UpdateDNS,
 		),
 	)
-
 	if err != nil {
 		log.Fatal(err.Error())
 	}
