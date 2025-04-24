@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"os/signal"
 	"syscall"
@@ -11,14 +12,18 @@ import (
 
 func main() {
 	s, err := gocron.NewScheduler()
+	cronDefinition := os.Getenv("CRON_DEFINITION")
+	if cronDefinition == "" {
+		cronDefinition = "*/5 * * * *"
+	}
 
 	if err != nil {
-
+		log.Fatal(err.Error())
 	}
 
 	_, err = s.NewJob(
 		gocron.CronJob(
-			"*/5 * * * *",
+			cronDefinition,
 			false,
 		),
 		gocron.NewTask(
@@ -27,7 +32,7 @@ func main() {
 	)
 
 	if err != nil {
-
+		log.Fatal(err.Error())
 	}
 
 	s.Start()
