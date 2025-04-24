@@ -113,12 +113,11 @@ func UpdateDNS() {
 
 		jsonFile.Write(newJson)
 	}
-
 	client := cloudflare.NewClient(
-		option.WithAPIToken(os.Getenv("CLOUDFLARE_API_TOKEN")),
+		option.WithAPIToken(EscapeQuotation(os.Getenv("CLOUDFLARE_API_TOKEN"))),
 	)
 
-	zoneId := os.Getenv("CLOUDFLARE_ZONE_ID")
+	zoneId := EscapeQuotation(os.Getenv("CLOUDFLARE_ZONE_ID"))
 
 	records, err := client.DNS.Records.List(context.TODO(), dns.RecordListParams{
 		ZoneID: cloudflare.F(string(zoneId)),

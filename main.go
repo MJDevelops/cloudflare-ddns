@@ -21,11 +21,7 @@ func main() {
 	if cronDefinition == "" {
 		cronDefinition = "*/5 * * * *"
 	} else {
-		if strings.Contains(cronDefinition, "\"") {
-			cronDefinition = strings.ReplaceAll(cronDefinition, "\"", "")
-		} else if strings.Contains(cronDefinition, "\\'") {
-			cronDefinition = strings.ReplaceAll(cronDefinition, "\\'", "")
-		}
+		cronDefinition = EscapeQuotation(cronDefinition)
 	}
 
 	_, err = s.NewJob(
@@ -55,4 +51,13 @@ func main() {
 	}()
 	<-done
 	os.Exit(1)
+}
+
+func EscapeQuotation(str string) string {
+	if strings.Contains(str, "\"") {
+		return strings.ReplaceAll(str, "\"", "")
+	} else if strings.Contains(str, "\\'") {
+		return strings.ReplaceAll(str, "\\'", "")
+	}
+	return str
 }
